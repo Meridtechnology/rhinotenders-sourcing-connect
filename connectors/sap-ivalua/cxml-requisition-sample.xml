@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cXML payloadID="REQ-2026-00142@erp.example.com" timestamp="2026-12-16T09:00:00Z" xml:lang="fr-FR">
+  <Header>
+    <From><Credential domain="NetworkId"><Identity>erp-client</Identity></Credential></From>
+    <To><Credential domain="NetworkId"><Identity>rhinotenders-sourcing</Identity></Credential></To>
+    <Sender><Credential domain="NetworkId"><Identity>erp-client</Identity></Credential><UserAgent>ERP-cXML/1.2</UserAgent></Sender>
+  </Header>
+  <Request deploymentMode="production">
+    <RequisitionRequest>
+      <RequisitionRequestHeader requisitionID="REQ/ERP/2026/00142">
+        <Name xml:lang="fr-FR">Fourniture vannes haute pression</Name>
+        <Total><Money currency="DZD">2500000.00</Money></Total>
+        <Comments xml:lang="fr-FR">Demande d'achat issue de l'ERP via cXML 1.2.</Comments>
+        <Extrinsic name="department">Maintenance</Extrinsic>
+        <Extrinsic name="auto_convert_to_consultation_type">rfq</Extrinsic>
+      </RequisitionRequestHeader>
+      <ItemIn quantity="10" lineNumber="1" requestedDeliveryDate="2027-03-15">
+        <ItemID><SupplierPartID>VLV-HP-40</SupplierPartID></ItemID>
+        <ItemDetail>
+          <UnitPrice><Money currency="DZD">250000.00</Money></UnitPrice>
+          <Description xml:lang="fr-FR">Vanne DN40 PN40 acier inox</Description>
+          <UnitOfMeasure>EA</UnitOfMeasure>
+        </ItemDetail>
+      </ItemIn>
+    </RequisitionRequest>
+  </Request>
+</cXML>

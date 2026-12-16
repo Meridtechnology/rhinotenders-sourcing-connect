@@ -1,0 +1,56 @@
+{
+  "name": "RhinoTenders Connect - 02 Purchase Request to Sourcing",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Inbound ERP Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "erp-pr-to-rhinotenders"
+      }
+    },
+    {
+      "id": "2",
+      "name": "POST /purchase-requests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.rhinotenders.com/api/v1/connect/purchase-requests",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RHINO_CONNECT_KEY }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "=pr-{{ ($json.body.external_ref || $execution.id).toString().replace(/[^A-Za-z0-9._:@-]/g, \"-\").slice(0, 120) }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ external_ref: $json.body.external_ref, title: $json.body.title, description: $json.body.description, currency: $json.body.currency || \"DZD\", auto_convert_to_consultation_type: \"rfq\" }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound ERP Webhook": {
+      "main": [
+        [
+          {
+            "node": "POST /purchase-requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

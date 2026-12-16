@@ -1,0 +1,3 @@
+[mcp_servers.rhinotenders_sourcing]
+url = "https://mcp.rhinotenders.com/sourcing"
+bearer_token_env_var = "RHINO_CONNECT_KEY"

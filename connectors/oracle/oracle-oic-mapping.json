@@ -1,0 +1,53 @@
+{
+  "connect_base_url": "https://api.rhinotenders.com/api/v1/connect",
+  "openapi_url": "https://raw.githubusercontent.com/Meridtechnology/rhinotenders-sourcing-connect/main/openapi/openapi.json",
+  "webhook_format": "oracle_oic_json",
+  "mappings": {
+    "suppliers_upsert": {
+      "endpoint": "PUT /suppliers (or POST /suppliers/batch max 200)",
+      "fields": {
+        "SupplierNumber / VendorId": "external_ref",
+        "SupplierName": "company_name",
+        "TaxRegistrationNumber": "nif",
+        "TradeRegisterNumber": "rc",
+        "ContactEmail": "email",
+        "Phone": "phone",
+        "Status": "status (candidate|approved|preferred|watch|blacklisted)",
+        "VendorSiteCode / BU": "external_metadata"
+      }
+    },
+    "requisition_create": {
+      "endpoint": "POST /purchase-requests (Idempotency-Key required)",
+      "fields": {
+        "RequisitionNumber": "external_ref",
+        "Description": "title / description",
+        "FunctionalCurrencyCode": "currency",
+        "RequisitionLines[]": "lines[] (line_number, item_code, description, quantity, uom, unit_price_estimate)",
+        "RequisitioningBU / CC": "external_metadata"
+      }
+    },
+    "award_to_po": {
+      "event": "consultation.awarded -> GET /consultations/{tenderId}/award-package",
+      "sync_po": "POST /purchase-orders/sync (Idempotency-Key required)",
+      "fields": {
+        "OrderNumber": "external_ref & po_number",
+        "SubmissionId": "submission_id",
+        "LotId": "lot_id (required for multi-lot consultations)",
+        "TotalHT": "total_ht",
+        "TaxAmount": "total_vat",
+        "TotalTTC": "total_ttc"
+      }
+    },
+    "blanket_agreement": {
+      "endpoint": "PUT /contracts",
+      "fields": {
+        "AgreementNumber": "external_ref & contract_number",
+        "VendorNumber": "supplier_external_ref",
+        "AmountLimit": "ceiling_amount",
+        "AmountReleased": "consumed_amount",
+        "StartDate": "starts_at",
+        "EndDate": "ends_at"
+      }
+    }
+  }
+}

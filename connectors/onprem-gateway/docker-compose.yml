@@ -1,0 +1,13 @@
+services:
+  rhinotenders-connect-agent:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RHINO_BASE_URL: "${RHINO_BASE_URL:-https://api.rhinotenders.com/api/v1/connect}"
+      RHINO_STATE_FILE: "/data/state/cursor.json"
+      RHINO_OUTPUT_DIR: "/data/outbox"
+    volumes:
+      - ./data/state:/data/state
+      - ./data/outbox:/data/outbox

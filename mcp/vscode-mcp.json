@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "rhinotenders-sourcing": {
+      "type": "http",
+      "url": "https://mcp.rhinotenders.com/sourcing",
+      "headers": {
+        "Authorization": "Bearer ${env:RHINO_CONNECT_KEY}"
+      }
+    }
+  }
+}

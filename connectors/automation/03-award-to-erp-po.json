@@ -1,0 +1,49 @@
+{
+  "name": "RhinoTenders Connect - 03 Award to ERP Purchase Order",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook consultation.awarded",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rhinotenders-award"
+      }
+    },
+    {
+      "id": "2",
+      "name": "GET Award Package",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.rhinotenders.com/api/v1/connect/consultations/{{ $json.body.data.tender_id }}/award-package",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RHINO_CONNECT_KEY }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook consultation.awarded": {
+      "main": [
+        [
+          {
+            "node": "GET Award Package",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Node validation & security guard tests
+        run: node --test tests/validate.mjs
+      - name: Compile Python connectors and validate XML files
+        run: |
+          python3 -m py_compile \
+            connectors/onprem-gateway/rhinotenders-connect-agent.py \
+            connectors/odoo/rhinotenders_sourcing_connect/models/rhino_connect_config.py \
+            connectors/odoo/rhinotenders_sourcing_connect/__init__.py \
+            connectors/odoo/rhinotenders_sourcing_connect/models/__init__.py \
+            webhooks/verify_webhook.py
+          python3 -c "
+          import ast, xml.etree.ElementTree as ET
+          for xf in [
+              'connectors/sap-ivalua/cxml-requisition-sample.xml',
+              'connectors/sap-ivalua/cxml-order-sample.xml',
+              'connectors/odoo/rhinotenders_sourcing_connect/views/rhino_connect_views.xml',
+          ]:
+              ET.parse(xf)
+          ast.literal_eval(open('connectors/odoo/rhinotenders_sourcing_connect/__manifest__.py', encoding='utf-8').read())
+          print('All XML & Odoo manifest checks passed')
+          "

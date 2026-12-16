@@ -1,0 +1,11 @@
+{
+  "connect_base_url": "https://api.rhinotenders.com/api/v1/connect",
+  "cxml_endpoint": "https://api.rhinotenders.com/api/v1/connect/cxml",
+  "csv_sap_endpoint": "https://api.rhinotenders.com/api/v1/connect/consultations/{tenderId}/award-package.csv?preset=sap",
+  "sap_fields": {
+    "LIFNR": "supplier_external_ref",
+    "BANFN": "purchase_request.external_ref",
+    "EBELN": "purchase_order.external_ref / po_number",
+    "EVRTN": "contract.external_ref / contract_number"
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "info": {
+    "name": "RhinoTenders Connect ERP (v2026-01)",
+    "description": "Collection officielle Machine-to-Machine RhinoTenders Sourcing pour Oracle Fusion / OIC / EBS, SAP S/4HANA, Ivalua, Odoo et n8n.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{RHINO_CONNECT_KEY}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "https://api.rhinotenders.com/api/v1/connect",
+      "type": "string"
+    },
+    {
+      "key": "RHINO_CONNECT_KEY",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TENDER_ID",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Ping & Vérification Clé API",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/ping",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02. Polling Événements Outbox (pare-feu fermé)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/events?after_id=0&limit=50",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "events"
+          ],
+          "query": [
+            {
+              "key": "after_id",
+              "value": "0"
+            },
+            {
+              "key": "limit",
+              "value": "50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "03. Lister les fournisseurs du panel",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/suppliers?per_page=25",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "suppliers"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "04. Synchroniser 1 fournisseur (Upsert)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/suppliers",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "suppliers"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"external_ref\": \"VEND/ACME/0042\",\n    \"external_system\": \"oracle_fusion\",\n    \"company_name\": \"SARL Exemple Industriel\",\n    \"email\": \"commercial@exemple.dz\",\n    \"phone\": \"+213550000000\",\n    \"rc\": \"16/00-0123456B21\",\n    \"nif\": \"002116012345678\",\n    \"status\": \"approved\",\n    \"external_metadata\": {\n        \"VendorId\": \"30000014582\",\n        \"SiteCode\": \"ALGER-HQ\"\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05. Synchroniser un lot de fournisseurs (Batch max 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/suppliers/batch",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "suppliers",
+            "batch"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"external_system\": \"oracle_fusion\",\n    \"continue_on_error\": false,\n    \"suppliers\": [\n        {\n            \"external_ref\": \"VEND/ACME/0101\",\n            \"company_name\": \"EURL Maintenance Nord\",\n            \"status\": \"approved\"\n        },\n        {\n            \"external_ref\": \"VEND/ACME/0102\",\n            \"company_name\": \"SPA Équipements Sud\",\n            \"status\": \"approved\"\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06. Consulter la conformité fournisseur",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/suppliers/compliance?external_ref=VEND/ACME/0042",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "suppliers",
+            "compliance"
+          ],
+          "query": [
+            {
+              "key": "external_ref",
+              "value": "VEND/ACME/0042"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "07. Lister les demandes d'achat",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/purchase-requests?per_page=25",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "purchase-requests"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08. Créer une demande d'achat (Oracle Requisition)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/purchase-requests",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "purchase-requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"external_system\": \"oracle_fusion\",\n    \"external_ref\": \"REQ/ACME/2026/00142\",\n    \"title\": \"Fourniture vannes haute pression\",\n    \"description\": \"Pièces critiques pour maintenance planifiée.\",\n    \"department\": \"Maintenance Industrielle\",\n    \"estimated_budget_amount\": 2500000,\n    \"currency\": \"DZD\",\n    \"needed_by\": \"2027-03-15\",\n    \"auto_convert_to_consultation_type\": \"rfq\",\n    \"lines\": [\n        {\n            \"line_number\": 1,\n            \"item_code\": \"VLV-HP-40\",\n            \"description\": \"Vanne DN40 PN40\",\n            \"quantity\": 10,\n            \"uom\": \"EA\",\n            \"unit_price_estimate\": 250000\n        }\n    ],\n    \"external_metadata\": {\n        \"RequisitioningBU\": \"ENT_ALG\",\n        \"CostCenter\": \"CC-410\"\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09. Lister les consultations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/consultations?per_page=25",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "consultations"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Récupérer le dossier d'attribution (JSON)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/consultations/{{TENDER_ID}}/award-package",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "consultations",
+            "{{TENDER_ID}}",
+            "award-package"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Exporter le dossier d'attribution (CSV staging Oracle)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/csv, application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/consultations/{{TENDER_ID}}/award-package.csv?preset=oracle_fbdi",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "consultations",
+            "{{TENDER_ID}}",
+            "award-package.csv"
+          ],
+          "query": [
+            {
+              "key": "preset",
+              "value": "oracle_fbdi"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Lister les bons de commande",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/purchase-orders?per_page=25",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "purchase-orders"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "13. Synchroniser un bon de commande ERP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/purchase-orders/sync",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "purchase-orders",
+            "sync"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"external_system\": \"oracle_fusion\",\n    \"external_ref\": \"PO/ACME/2026/00981\",\n    \"po_number\": \"PO-ACME-2026-00981\",\n    \"submission_id\": 1,\n    \"total_ht\": 1450000,\n    \"vat_rate\": 19,\n    \"currency\": \"DZD\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14. Mettre à jour le statut d'un bon de commande",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/purchase-orders/status",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "purchase-orders",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"external_ref\": \"PO/ACME/2026/00981\",\n    \"status\": \"delivered\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15. Créer / mettre à jour un contrat-cadre (Oracle BPA)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/contracts",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "contracts"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"external_system\": \"oracle_fusion\",\n    \"external_ref\": \"BPA/ACME/2026/07\",\n    \"contract_number\": \"BPA-ACME-2026-07\",\n    \"title\": \"Contrat-cadre maintenance turbines 2026-2028\",\n    \"supplier_external_ref\": \"VEND/ACME/0042\",\n    \"ceiling_amount\": 25000000,\n    \"consumed_amount\": 1450000,\n    \"currency\": \"DZD\",\n    \"starts_at\": \"2026-01-01\",\n    \"ends_at\": \"2028-12-31\",\n    \"renewal_notice_days\": 60,\n    \"auto_renew\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "16. Envoyer une demande d'achat cXML 1.2",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml; charset=utf-8"
+          },
+          {
+            "key": "Accept",
+            "value": "application/xml"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/cxml",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "cxml"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cXML payloadID=\"REQ-2026-00142@erp.example.com\" timestamp=\"2026-12-16T09:00:00Z\" xml:lang=\"fr-FR\">\n  <Header>\n    <From><Credential domain=\"NetworkId\"><Identity>erp-client</Identity></Credential></From>\n    <To><Credential domain=\"NetworkId\"><Identity>rhinotenders-sourcing</Identity></Credential></To>\n    <Sender><Credential domain=\"NetworkId\"><Identity>erp-client</Identity></Credential><UserAgent>ERP-cXML/1.2</UserAgent></Sender>\n  </Header>\n  <Request deploymentMode=\"production\">\n    <RequisitionRequest>\n      <RequisitionRequestHeader requisitionID=\"REQ/ERP/2026/00142\">\n        <Name xml:lang=\"fr-FR\">Fourniture vannes haute pression</Name>\n        <Total><Money currency=\"DZD\">2500000.00</Money></Total>\n        <Comments xml:lang=\"fr-FR\">Demande d'achat issue de l'ERP via cXML 1.2.</Comments>\n        <Extrinsic name=\"department\">Maintenance</Extrinsic>\n        <Extrinsic name=\"auto_convert_to_consultation_type\">rfq</Extrinsic>\n      </RequisitionRequestHeader>\n      <ItemIn quantity=\"10\" lineNumber=\"1\" requestedDeliveryDate=\"2027-03-15\">\n        <ItemID><SupplierPartID>VLV-HP-40</SupplierPartID></ItemID>\n        <ItemDetail>\n          <UnitPrice><Money currency=\"DZD\">250000.00</Money></UnitPrice>\n          <Description xml:lang=\"fr-FR\">Vanne DN40 PN40 acier inox</Description>\n          <UnitOfMeasure>EA</UnitOfMeasure>\n        </ItemDetail>\n      </ItemIn>\n    </RequisitionRequest>\n  </Request>\n</cXML>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "17. Initialiser une session MCP Sourcing (JSON-RPC 2.0)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/mcp",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "mcp"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 1,\n    \"method\": \"initialize\",\n    \"params\": {\n        \"protocolVersion\": \"2025-06-18\",\n        \"capabilities\": {},\n        \"clientInfo\": {\n            \"name\": \"postman-test\",\n            \"version\": \"1.0\"\n        }\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

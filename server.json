@@ -1,0 +1,62 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.rhinotenders/sourcing-mcp",
+  "title": "RhinoTenders Sourcing MCP",
+  "description": "Draft-by-Default MCP server for enterprise sourcing: supplier panel, KYB, library & RFP drafts.",
+  "version": "1.0.0",
+  "websiteUrl": "https://sourcing.rhinotenders.com/integration",
+  "icons": [
+    {
+      "src": "https://rhinotenders.com/images/rhino-mark.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Meridtechnology/rhinotenders-sourcing-connect",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.rhinotenders.com/api/v1/connect/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer API key generated in RhinoTenders Sourcing > Integrations (https://sourcing.rhinotenders.com/integrations). Format: Bearer <your_connect_key>",
+          "value": "Bearer {rhinotenders_connect_key}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "rhinotenders_connect_key": {
+              "description": "Your scoped RhinoTenders Sourcing Connect API key",
+              "isRequired": true,
+              "isSecret": true,
+              "placeholder": "rt_conn_live_<your_scoped_key>"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.rhinotenders.com/sourcing",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Dedicated subdomain alias for RhinoTenders Sourcing MCP. Format: Bearer <your_connect_key>",
+          "value": "Bearer {rhinotenders_connect_key}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "rhinotenders_connect_key": {
+              "description": "Your scoped RhinoTenders Sourcing Connect API key",
+              "isRequired": true,
+              "isSecret": true,
+              "placeholder": "rt_conn_live_<your_scoped_key>"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

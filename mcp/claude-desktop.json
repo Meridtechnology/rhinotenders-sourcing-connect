@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "rhinotenders-sourcing": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.rhinotenders.com/sourcing",
+        "--header",
+        "Authorization: Bearer <YOUR_RHINO_CONNECT_KEY>"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cXML payloadID="PO-2026-00981@erp.example.com" timestamp="2026-12-16T10:00:00Z" xml:lang="fr-FR">
+  <Header>
+    <From><Credential domain="NetworkId"><Identity>erp-client</Identity></Credential></From>
+    <To><Credential domain="NetworkId"><Identity>rhinotenders-sourcing</Identity></Credential></To>
+    <Sender><Credential domain="NetworkId"><Identity>erp-client</Identity></Credential><UserAgent>ERP-cXML/1.2</UserAgent></Sender>
+  </Header>
+  <Request deploymentMode="production">
+    <OrderRequest>
+      <OrderRequestHeader orderID="PO/ERP/2026/00981" orderDate="2026-12-16T10:00:00Z" orderType="regular" type="new">
+        <Total><Money currency="DZD">1450000.00</Money></Total>
+        <Tax><Money currency="DZD">275500.00</Money><Description xml:lang="fr-FR">TVA 19%</Description></Tax>
+        <Extrinsic name="rhinotenders_submission_id">1</Extrinsic>
+      </OrderRequestHeader>
+    </OrderRequest>
+  </Request>
+</cXML>

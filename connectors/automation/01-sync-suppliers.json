@@ -1,0 +1,57 @@
+{
+  "name": "RhinoTenders Connect - 01 Sync Suppliers Batch",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Manual or Scheduled Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {}
+    },
+    {
+      "id": "2",
+      "name": "POST /suppliers/batch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.rhinotenders.com/api/v1/connect/suppliers/batch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RHINO_CONNECT_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-sup-{{ $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"external_system\":\"generic\",\"continue_on_error\":true,\"suppliers\":[{\"external_ref\":\"VEND-001\",\"company_name\":\"ACME Industrial Supply\",\"status\":\"approved\"}]}"
+      }
+    }
+  ],
+  "connections": {
+    "Manual or Scheduled Trigger": {
+      "main": [
+        [
+          {
+            "node": "POST /suppliers/batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
