@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rhino_connect_config_manager,rhino.connect.config.manager,model_rhino_connect_config,purchase.group_purchase_manager,1,1,1,1
