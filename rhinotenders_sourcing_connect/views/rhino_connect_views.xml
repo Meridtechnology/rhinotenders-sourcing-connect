@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rhino_connect_config_form" model="ir.ui.view">
+        <field name="name">rhino.connect.config.form</field>
+        <field name="model">rhino.connect.config</field>
+        <field name="arch" type="xml">
+            <form string="RhinoTenders Connect ERP">
+                <header>
+                    <button name="action_test_connection" string="Tester la connexion" type="object" class="btn-primary"/>
+                    <button name="action_sync_suppliers" string="Synchroniser les fournisseurs" type="object"/>
+                    <button name="action_poll_events" string="Lire les nouveaux événements" type="object"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="base_url"/>
+                        <field name="api_key" password="True"/>
+                        <field name="last_event_id"/>
+                        <field name="last_sync_at"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rhino_connect_config" model="ir.actions.server">
+        <field name="name">RhinoTenders Connect</field>
+        <field name="model_id" ref="model_rhino_connect_config"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_singleton()</field>
+    </record>
+
+    <menuitem
+        id="menu_rhino_connect_config"
+        name="RhinoTenders Connect"
+        parent="purchase.menu_purchase_config"
+        action="action_rhino_connect_config"
+        groups="purchase.group_purchase_manager"
+        sequence="95"
+    />
+</odoo>
