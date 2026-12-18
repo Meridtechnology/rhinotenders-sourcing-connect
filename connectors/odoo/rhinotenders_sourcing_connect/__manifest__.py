@@ -6,6 +6,7 @@
     "author": "SARL Merid Technology (RhinoTenders)",
     "website": "https://sourcing.rhinotenders.com/integration",
     "depends": ["purchase"],
+    "images": ["static/description/banner.png"],
     "data": [
         "security/ir.model.access.csv",
         "views/rhino_connect_views.xml",
