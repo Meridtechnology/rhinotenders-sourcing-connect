@@ -1,40 +1,144 @@
 {
-  "name": "RhinoTenders Connect - 03 Award to ERP Purchase Order",
+  "name": "Sync awarded RhinoTenders RFQs into ERP Purchase Orders",
   "nodes": [
     {
-      "id": "1",
-      "name": "Webhook consultation.awarded",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [240, 300],
+      "id": "a1b2c3d4-1111-4111-8111-000000000001",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 40],
       "parameters": {
-        "httpMethod": "POST",
-        "path": "rhinotenders-award"
+        "width": 440,
+        "height": 220,
+        "color": 4,
+        "content": "## RhinoTenders Sourcing - Award to ERP PO\n\n### Prerequisites\n1. Create an **HTTP Bearer Auth** credential in n8n using your RhinoTenders Connect API key (`consultations:read`).\n2. In **RhinoTenders Sourcing > Integrations > Webhooks**, register this workflow's Webhook URL for the `consultation.awarded` event.\n3. Connect the final node to your ERP (Odoo, SAP, Oracle, NetSuite, or custom REST endpoint)."
       }
     },
     {
-      "id": "2",
+      "id": "a1b2c3d4-1111-4111-8111-000000000002",
+      "name": "Webhook consultation.awarded",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 340],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rhinotenders-award",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1b2c3d4-1111-4111-8111-000000000003",
+      "name": "Filter consultation.awarded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 340],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-event-awarded",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "consultation.awarded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-1111-4111-8111-000000000004",
+      "name": "Sticky Note - Award Package",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [680, 120],
+      "parameters": {
+        "width": 360,
+        "height": 150,
+        "color": 6,
+        "content": "### Fetch Complete Award Package\nCalls `GET /api/v1/connect/consultations/{id}/award-package` with native **HTTP Bearer Auth** to retrieve winning supplier, awarded line items, currency, and technical score."
+      }
+    },
+    {
+      "id": "a1b2c3d4-1111-4111-8111-000000000005",
       "name": "GET Award Package",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 300],
+      "position": [740, 320],
       "parameters": {
         "method": "GET",
         "url": "=https://api.rhinotenders.com/api/v1/connect/consultations/{{ $json.body.data.tender_id }}/award-package",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "RHINOTENDERS_BEARER_CREDENTIAL_ID",
+          "name": "RhinoTenders Connect API Key"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-1111-4111-8111-000000000006",
+      "name": "Format ERP Purchase Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 320],
+      "parameters": {
+        "assignments": {
+          "assignments": [
             {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.RHINO_CONNECT_KEY }}"
+              "id": "field-po-ref",
+              "name": "external_rfq_reference",
+              "value": "={{ $json.data.consultation.reference || ('RFQ-' + $json.data.consultation.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "field-supplier",
+              "name": "winning_supplier_name",
+              "value": "={{ $json.data.award.supplier_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-amount",
+              "name": "awarded_amount",
+              "value": "={{ $json.data.award.amount || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "field-currency",
+              "name": "currency",
+              "value": "={{ $json.data.award.currency || 'DZD' }}",
+              "type": "string"
             }
           ]
-        }
+        },
+        "options": {}
       }
     }
   ],
   "connections": {
     "Webhook consultation.awarded": {
+      "main": [
+        [
+          {
+            "node": "Filter consultation.awarded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter consultation.awarded": {
       "main": [
         [
           {
@@ -44,6 +148,20 @@
           }
         ]
       ]
+    },
+    "GET Award Package": {
+      "main": [
+        [
+          {
+            "node": "Format ERP Purchase Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
+  },
+  "settings": {
+    "executionOrder": "v1"
   }
 }
