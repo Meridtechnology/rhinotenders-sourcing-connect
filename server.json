@@ -3,7 +3,7 @@
   "name": "com.rhinotenders/sourcing-mcp",
   "title": "RhinoTenders Sourcing MCP",
   "description": "Draft-by-Default MCP server for enterprise sourcing: supplier panel, KYB, library & RFP drafts.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://sourcing.rhinotenders.com/integration",
   "icons": [
     {
@@ -18,18 +18,18 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://api.rhinotenders.com/api/v1/connect/mcp",
+      "url": "https://mcp.rhinotenders.com/sourcing",
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer API key generated in RhinoTenders Sourcing > Integrations (https://sourcing.rhinotenders.com/integrations). Format: Bearer <your_connect_key>",
+          "description": "OAuth 2.1 (PKCE S256 + DCR via /.well-known/oauth-protected-resource/sourcing) or Bearer Sourcing Connect API key (rt_conn_live_...).",
           "value": "Bearer {rhinotenders_connect_key}",
-          "isRequired": true,
+          "isRequired": false,
           "isSecret": true,
           "variables": {
             "rhinotenders_connect_key": {
-              "description": "Your scoped RhinoTenders Sourcing Connect API key",
-              "isRequired": true,
+              "description": "Optional scoped Connect API key (omit when connecting via 1-click OAuth 2.1 in Claude/ChatGPT/Cursor)",
+              "isRequired": false,
               "isSecret": true,
               "placeholder": "rt_conn_live_<your_scoped_key>"
             }
@@ -39,11 +39,32 @@
     },
     {
       "type": "streamable-http",
-      "url": "https://mcp.rhinotenders.com/sourcing",
+      "url": "https://mcp.rhinotenders.com/sourcing/sandbox",
       "headers": [
         {
           "name": "Authorization",
-          "description": "Dedicated subdomain alias for RhinoTenders Sourcing MCP. Format: Bearer <your_connect_key>",
+          "description": "Self-serve 24h Sandbox Bearer token (zero production data, synthetic ACME workspace).",
+          "value": "Bearer {rhinotenders_sandbox_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "rhinotenders_sandbox_token": {
+              "description": "Your 24h free RhinoTenders Sandbox token",
+              "isRequired": true,
+              "isSecret": true,
+              "placeholder": "<your_24h_sandbox_token>"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://api.rhinotenders.com/api/v1/connect/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Direct API endpoint for RhinoTenders Sourcing MCP. Format: Bearer <your_connect_key>",
           "value": "Bearer {rhinotenders_connect_key}",
           "isRequired": true,
           "isSecret": true,

@@ -4,10 +4,12 @@ Connect **Claude Code**, **Cursor**, **VS Code Copilot**, **OpenAI Codex**, **An
 
 ## Hosted Endpoints
 
-- **Primary Endpoint:** `https://api.rhinotenders.com/api/v1/connect/mcp`
-- **Dedicated Subdomain Alias:** `https://mcp.rhinotenders.com/sourcing`
+- **Primary Endpoint (OAuth 2.1 + PKCE S256 + DCR or Bearer Connect Key):** `https://mcp.rhinotenders.com/sourcing`
+- **OAuth 2.1 Discovery (RFC 9728 / RFC 8414):** `https://mcp.rhinotenders.com/.well-known/oauth-protected-resource/sourcing`
+- **24h Self-Serve Synthetic Sandbox (zero production mutations):** `https://mcp.rhinotenders.com/sourcing/sandbox`
+- **Direct API Endpoint:** `https://api.rhinotenders.com/api/v1/connect/mcp`
 
-Generate a scoped Connect API key in **RhinoTenders Sourcing > Integrations** (`https://sourcing.rhinotenders.com/integrations`).
+Connect with 1-click **OAuth 2.1** (Claude.ai, ChatGPT Connectors, Cursor, VS Code) or generate a scoped Connect API key in **RhinoTenders Sourcing > Integrations** (`https://sourcing.rhinotenders.com/integrations`).
 
 ## Included Client Config Templates
 

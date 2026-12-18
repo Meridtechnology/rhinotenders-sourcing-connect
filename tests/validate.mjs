@@ -38,7 +38,8 @@ test('server.json conforms to MCP Registry 2025-12-11 requirements', () => {
   assert.ok(srv.description.length <= 100, `Description too long (${srv.description.length} > 100)`);
   assert.equal(srv.websiteUrl, 'https://sourcing.rhinotenders.com/integration');
   assert.equal(srv.repository.source, 'github');
-  assert.ok(Array.isArray(srv.remotes) && srv.remotes.length === 2);
+  assert.ok(Array.isArray(srv.remotes) && srv.remotes.length >= 2);
+  assert.equal(srv.remotes[0].url, 'https://mcp.rhinotenders.com/sourcing');
   for (const remote of srv.remotes) {
     assert.equal(remote.type, 'streamable-http');
     assert.ok(remote.url.startsWith('https://'));
