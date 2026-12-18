@@ -1,15 +1,57 @@
-<section class="oe_container">
-    <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan">RhinoTenders Sourcing Connect ERP (Odoo 16.0)</h2>
-        <h3 class="oe_slogan">Connect your Odoo Purchases module to RhinoTenders Sourcing</h3>
-        <div class="oe_span12">
-            <p>Official open-source connector (GNU LGPL-3.0) by SARL Merid Technology (RhinoTenders).</p>
-            <ul>
-                <li><strong>Connection Verification (GET /ping)</strong>: HTTPS-only, strict redirect blocking.</li>
-                <li><strong>Batch Supplier Sync (POST /suppliers/batch)</strong>: Sync up to 200 Odoo vendors with idempotency keys.</li>
-                <li><strong>Closed-Firewall Event Polling (GET /events)</strong>: Pull awarded consultations, POs, and framework contracts without opening inbound ports.</li>
+<section class="oe_container" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.6;">
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <img src="banner.png" alt="RhinoTenders Sourcing Connect for Odoo" style="width: 100%; max-width: 960px; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);"/>
+        </div>
+
+        <h1 style="font-size: 28px; font-weight: 700; color: #0f172a; text-align: center; margin-bottom: 8px;">
+            RhinoTenders Sourcing Connect for Odoo 16 · 17 · 18
+        </h1>
+        <p style="font-size: 16px; color: #475569; text-align: center; max-width: 760px; margin: 0 auto 28px auto;">
+            Connect <strong>Odoo Purchase</strong> natively to <strong>RhinoTenders Sourcing</strong> with a secure,
+            Draft-by-Default B2B e-Sourcing bridge: push purchase requisitions, sync approved suppliers with KYB verification,
+            and receive signed award webhooks ready to convert into Odoo Purchase Orders.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 28px;">
+            <div style="flex: 1 1 280px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
+                <h3 style="margin-top: 0; color: #1e293b; font-size: 17px;">1. Requisition to RFQ Draft</h3>
+                <p style="margin-bottom: 0; color: #475569; font-size: 14px;">
+                    Send approved Odoo purchase requests straight to RhinoTenders Sourcing using deterministic
+                    <code>Idempotency-Key</code> headers so ERP retries never create duplicate tenders.
+                </p>
+            </div>
+            <div style="flex: 1 1 280px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
+                <h3 style="margin-top: 0; color: #1e293b; font-size: 17px;">2. Supplier Panel &amp; KYB Sync</h3>
+                <p style="margin-bottom: 0; color: #475569; font-size: 14px;">
+                    Synchronize Odoo vendors (<code>res.partner</code>) in batches with your RhinoTenders buyer panel,
+                    qualification status, tax identifiers, and automated KYB compliance signals.
+                </p>
+            </div>
+            <div style="flex: 1 1 280px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
+                <h3 style="margin-top: 0; color: #1e293b; font-size: 17px;">3. Award to Purchase Order</h3>
+                <p style="margin-bottom: 0; color: #475569; font-size: 14px;">
+                    Fetch structured award packages (winning vendor, line items, currency, amounts) and verify
+                    HMAC-SHA256 webhooks before generating draft POs in Odoo Purchase.
+                </p>
+            </div>
+        </div>
+
+        <div style="background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 24px;">
+            <h3 style="margin-top: 0; color: #ffffff; font-size: 17px;">Enterprise Security &amp; Governance</h3>
+            <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+                <li><strong>Draft-by-Default</strong>: automated API/ERP calls never publish RFPs, never email suppliers, and never award contracts without human buyer approval.</li>
+                <li><strong>Scoped Connect API Keys</strong>: revocable Bearer tokens with optional IP/CIDR allowlist and multi-company isolation.</li>
+                <li><strong>Open-Source &amp; Free (LGPL-3)</strong>: full source code, OpenAPI 3.1 spec, Postman collection, n8n templates, and Streamable HTTP MCP server included.</li>
             </ul>
-            <p>Documentation &amp; OpenAPI 3.0.3: <a href="https://sourcing.rhinotenders.com/integration">https://sourcing.rhinotenders.com/integration</a></p>
+        </div>
+
+        <div style="border-top: 1px solid #e2e8f0; padding-top: 16px; text-align: center; font-size: 14px; color: #475569;">
+            <strong>Documentation &amp; Quickstart:</strong>
+            <a href="https://sourcing.rhinotenders.com/integration" target="_blank">sourcing.rhinotenders.com/integration</a>
+            &nbsp;|&nbsp;
+            <strong>GitHub:</strong>
+            <a href="https://github.com/Meridtechnology/rhinotenders-sourcing-connect" target="_blank">Meridtechnology/rhinotenders-sourcing-connect</a>
         </div>
     </div>
 </section>
