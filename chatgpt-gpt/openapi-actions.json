@@ -1,0 +1,1205 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "RhinoTenders Sourcing Connect — ChatGPT Actions",
+    "version": "2026-01",
+    "description": "Turnkey ChatGPT Custom GPT Actions schema for RhinoTenders Sourcing (supplier panel, CNRC/KYB compliance, purchase requests, draft-only RFx consultations, award packages, and framework contracts). Enforces Draft-by-Default safety."
+  },
+  "servers": [
+    {
+      "url": "https://api.rhinotenders.com/api/v1/connect",
+      "description": "RhinoTenders Sourcing Production API"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "rt_conn_live_<48-hex>",
+        "description": "Company-scoped Connect API key generated in RhinoTenders Sourcing (/integrations)."
+      }
+    },
+    "parameters": {
+      "IdempotencyKeyRequired": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Unique caller key (1..128 chars matching [A-Za-z0-9._:@-]) preventing duplicate creation on retries.",
+        "schema": {
+          "type": "string",
+          "example": "oic-req-acme-2026-0001"
+        }
+      },
+      "IdempotencyKeyOptional": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "Optional idempotency key honored for 24 hours on write endpoints.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "PageParam": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "PerPageParam": {
+        "name": "per_page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        }
+      },
+      "UpdatedSinceParam": {
+        "name": "updated_since",
+        "in": "query",
+        "description": "ISO-8601 UTC timestamp for incremental synchronization.",
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "code": {
+            "type": "string",
+            "example": "validation_error"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "SupplierUpsertRequest": {
+        "type": "object",
+        "required": [
+          "external_ref",
+          "company_name"
+        ],
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "ACME/SUP/00412"
+          },
+          "external_system": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "oracle"
+          },
+          "company_name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "SARL ATLAS EQUIPEMENTS INDUSTRIELS"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "+213550000000"
+          },
+          "rc": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true,
+            "example": "16/00-0123456B20"
+          },
+          "nif": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "002016012345678"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "approved",
+              "preferred",
+              "watch",
+              "blacklisted"
+            ],
+            "nullable": true
+          },
+          "status_reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "external_metadata": {
+            "type": "object",
+            "nullable": true,
+            "description": "Free ERP metadata (e.g. Oracle VendorId, SupplierNumber, SiteCode, ProcurementBU).",
+            "example": {
+              "VendorId": "30000001428",
+              "SupplierNumber": "SUP-00412",
+              "SiteCode": "ALGER-MAIN"
+            }
+          }
+        }
+      },
+      "SupplierBatchUpsertRequest": {
+        "type": "object",
+        "required": [
+          "suppliers"
+        ],
+        "properties": {
+          "external_system": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "oracle_fusion"
+          },
+          "continue_on_error": {
+            "type": "boolean",
+            "nullable": true,
+            "default": false
+          },
+          "suppliers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/SupplierUpsertRequest"
+            }
+          }
+        }
+      },
+      "PurchaseRequestCreateRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "description"
+        ],
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true,
+            "example": "ACME/REQ/2026/0089"
+          },
+          "external_system": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "oracle"
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true,
+            "example": "Direction Industrielle"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Fourniture transformateurs HTA 630 kVA"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "estimated_budget_amount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "example": 24000000
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "default": "DZD",
+            "example": "DZD"
+          },
+          "needed_by": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2027-02-15"
+          },
+          "auto_convert_to_consultation_type": {
+            "type": "string",
+            "enum": [
+              "rfi",
+              "rfq",
+              "rfp"
+            ],
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "description"
+              ],
+              "properties": {
+                "line_number": {
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 1
+                },
+                "item_code": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "nullable": true,
+                  "example": "TRF-630KVA"
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "quantity": {
+                  "type": "number",
+                  "format": "double",
+                  "nullable": true,
+                  "example": 4
+                },
+                "uom": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "nullable": true,
+                  "example": "EA"
+                },
+                "unit_price_estimate": {
+                  "type": "number",
+                  "format": "double",
+                  "nullable": true,
+                  "example": 6000000
+                },
+                "need_by_date": {
+                  "type": "string",
+                  "format": "date",
+                  "nullable": true
+                },
+                "charge_account": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "external_metadata": {
+            "type": "object",
+            "nullable": true,
+            "example": {
+              "RequisitioningBU": "Enterprise Algeria BU",
+              "ProcurementBU": "Enterprise Procurement BU",
+              "CostCenter": "CC-4100",
+              "DeliverToLocation": "Usine Rouiba"
+            }
+          }
+        }
+      },
+      "PurchaseOrderSyncRequest": {
+        "type": "object",
+        "required": [
+          "external_ref",
+          "submission_id"
+        ],
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "PO/ACME/2026/00142"
+          },
+          "external_system": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "oracle"
+          },
+          "po_number": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true,
+            "example": "PO-ACME-2026-00142"
+          },
+          "submission_id": {
+            "type": "integer",
+            "example": 512
+          },
+          "lot_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "total_ht": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "vat_rate": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "default": 19
+          },
+          "total_vat": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "total_ttc": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "nullable": true,
+            "example": "DZD"
+          },
+          "delivery_days": {
+            "type": "integer",
+            "nullable": true
+          },
+          "payment_terms": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "issued",
+              "acknowledged",
+              "delivered",
+              "cancelled"
+            ],
+            "nullable": true
+          },
+          "compliance_override_reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "external_metadata": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "PurchaseOrderStatusPatchRequest": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true,
+            "example": "PO/ACME/2026/00142"
+          },
+          "external_system": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "oracle"
+          },
+          "po_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "issued",
+              "acknowledged",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "external_metadata": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "ContractUpsertRequest": {
+        "type": "object",
+        "required": [
+          "external_ref"
+        ],
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "BPA/ACME/2026/07"
+          },
+          "external_system": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "example": "oracle"
+          },
+          "contract_number": {
+            "type": "string",
+            "maxLength": 80,
+            "nullable": true,
+            "example": "BPA-ACME-2026-07"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "supplier_external_ref": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "supplier_name": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "tender_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "ceiling_amount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "consumed_amount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 10,
+            "nullable": true,
+            "example": "DZD"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "renewal_notice_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "nullable": true
+          },
+          "auto_renew": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expiring_soon",
+              "expired",
+              "terminated"
+            ],
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "compliance_override_reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "external_metadata": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/ping": {
+      "get": {
+        "operationId": "connectPing",
+        "summary": "Verify API key connectivity and active scopes",
+        "responses": {
+          "200": {
+            "description": "Authenticated company metadata and active scopes"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/events": {
+      "get": {
+        "operationId": "pollIntegrationEvents",
+        "summary": "Poll Outbox integration events by monotonic cursor (firewall-friendly for Oracle EBS / on-premise)",
+        "description": "Requires scope `events:read`. Supported event types: purchase_request.created, purchase_request.converted, purchase_request.rejected, consultation.published, consultation.awarded, consultation.unsuccessful, approval.requested, approval.decided, po.issued, po.status_changed, contract.created, contract.updated, supplier.approved, supplier.watch_or_blacklisted",
+        "parameters": [
+          {
+            "name": "after_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "created_from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "event_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "purchase_request.created",
+                "purchase_request.converted",
+                "purchase_request.rejected",
+                "consultation.published",
+                "consultation.awarded",
+                "consultation.unsuccessful",
+                "approval.requested",
+                "approval.decided",
+                "po.issued",
+                "po.status_changed",
+                "contract.created",
+                "contract.updated",
+                "supplier.approved",
+                "supplier.watch_or_blacklisted"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordered batch of Outbox events with next_after_id cursor"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/suppliers": {
+      "get": {
+        "operationId": "listSuppliers",
+        "summary": "List buyer panel suppliers (scope: suppliers:read)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          },
+          {
+            "$ref": "#/components/parameters/UpdatedSinceParam"
+          },
+          {
+            "name": "external_ref",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "external_system",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "candidate",
+                "approved",
+                "preferred",
+                "watch",
+                "blacklisted"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated suppliers"
+          }
+        },
+        "x-openai-isConsequential": false
+      },
+      "put": {
+        "operationId": "upsertSupplier",
+        "summary": "Slash-safe idempotent supplier upsert (scope: suppliers:write)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Supplier updated"
+          },
+          "201": {
+            "description": "Supplier created"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/suppliers/compliance": {
+      "get": {
+        "operationId": "getSupplierCompliance",
+        "summary": "Fetch official legal-entity compliance profile by external_ref or supplier_id (scope: compliance:read)",
+        "parameters": [
+          {
+            "name": "external_ref",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "external_system",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fr",
+                "en",
+                "ar"
+              ],
+              "default": "fr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Official registry, financial grade, indicative capacity and sanctions summary"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/purchase-requests": {
+      "get": {
+        "operationId": "listPurchaseRequests",
+        "summary": "List purchase requests (scope: purchase_requests:read)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          },
+          {
+            "$ref": "#/components/parameters/UpdatedSinceParam"
+          },
+          {
+            "name": "external_ref",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated purchase requests"
+          }
+        },
+        "x-openai-isConsequential": false
+      },
+      "post": {
+        "operationId": "createPurchaseRequest",
+        "summary": "Create a purchase request from ERP with optional draft consultation conversion (scope: purchase_requests:write)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseRequestCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Purchase request created"
+          },
+          "409": {
+            "description": "Duplicate external_ref or Idempotency-Key conflict"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/consultations": {
+      "get": {
+        "operationId": "listConsultations",
+        "summary": "List consultations metadata without exposing sealed offer prices (scope: consultations:read)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          },
+          {
+            "$ref": "#/components/parameters/UpdatedSinceParam"
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "awarded",
+                "unsuccessful"
+              ]
+            }
+          },
+          {
+            "name": "external_ref",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated consultations"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/suppliers/batch": {
+      "post": {
+        "operationId": "batchUpsertSuppliers",
+        "summary": "Bulk upsert up to 200 ERP suppliers atomically or with continue_on_error (scope: suppliers:write)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierBatchUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch summary with created_count, updated_count, failed_count, items and errors"
+          },
+          "422": {
+            "description": "Validation error, duplicate external_ref in batch, or 100% failure in continue_on_error mode"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/consultations/{tenderId}/award-package": {
+      "get": {
+        "operationId": "getConsultationAwardPackage",
+        "summary": "Fetch complete global & split-award package ready for ERP Purchase Order creation (scope: awards:read)",
+        "parameters": [
+          {
+            "name": "tenderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Award package with supplier external_ref, line_items and compliance verification"
+          },
+          "409": {
+            "description": "Consultation not awarded yet"
+          },
+          "423": {
+            "description": "Sealed bids or sealed negotiation round still locked"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/consultations/{tenderId}/award-package.csv": {
+      "get": {
+        "operationId": "exportAwardPackageCsv",
+        "summary": "Export award package as UTF-8 staging CSV aligned with canonical, Oracle FBDI (PO_HEADERS_INTERFACE/PO_LINES_INTERFACE staging), or SAP MM columns (scope: awards:read)",
+        "parameters": [
+          {
+            "name": "tenderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "preset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "canonical",
+                "oracle_fbdi",
+                "sap"
+              ],
+              "default": "canonical"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file download (text/csv; charset=UTF-8)"
+          },
+          "409": {
+            "description": "Consultation not awarded yet"
+          },
+          "423": {
+            "description": "Sealed bids or sealed negotiation round still locked"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/purchase-orders": {
+      "get": {
+        "operationId": "listPurchaseOrders",
+        "summary": "List issued and ERP-synced purchase orders (scope: purchase_orders:read)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          },
+          {
+            "$ref": "#/components/parameters/UpdatedSinceParam"
+          },
+          {
+            "name": "external_ref",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "issued",
+                "acknowledged",
+                "delivered",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated purchase orders"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    },
+    "/purchase-orders/sync": {
+      "post": {
+        "operationId": "syncPurchaseOrderFromErp",
+        "summary": "Register an ERP-generated Purchase Order linked to a global or lot-level winning offer (scope: purchase_orders:write)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseOrderSyncRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Purchase order synced"
+          },
+          "409": {
+            "description": "Duplicate external_ref"
+          },
+          "422": {
+            "description": "Validation error or pre-commitment compliance override required"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/purchase-orders/status": {
+      "patch": {
+        "operationId": "updatePurchaseOrderStatus",
+        "summary": "Slash-safe Purchase Order lifecycle update from ERP (scope: purchase_orders:write)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseOrderStatusPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Purchase order status updated"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/contracts": {
+      "get": {
+        "operationId": "listContracts",
+        "summary": "List framework agreements / Oracle Blanket Purchase Agreements (scope: contracts:read)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          },
+          {
+            "$ref": "#/components/parameters/UpdatedSinceParam"
+          },
+          {
+            "name": "external_ref",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated contracts"
+          }
+        },
+        "x-openai-isConsequential": false
+      },
+      "put": {
+        "operationId": "upsertContract",
+        "summary": "Slash-safe upsert for framework agreements & real consumed amount sync (scope: contracts:write)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contract updated"
+          },
+          "201": {
+            "description": "Contract created"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    }
+  },
+  "x-rhinotenders-scopes": [
+    "events:read",
+    "suppliers:read",
+    "suppliers:write",
+    "compliance:read",
+    "purchase_requests:read",
+    "purchase_requests:write",
+    "consultations:read",
+    "consultations:write",
+    "awards:read",
+    "purchase_orders:read",
+    "purchase_orders:write",
+    "contracts:read",
+    "contracts:write",
+    "library:read"
+  ],
+  "x-rhinotenders-erp-profiles": [
+    "oracle_fusion",
+    "oracle_ebs",
+    "sap_s4",
+    "ivalua",
+    "odoo",
+    "generic"
+  ],
+  "x-rhinotenders-events": [
+    "purchase_request.created",
+    "purchase_request.converted",
+    "purchase_request.rejected",
+    "consultation.published",
+    "consultation.awarded",
+    "consultation.unsuccessful",
+    "approval.requested",
+    "approval.decided",
+    "po.issued",
+    "po.status_changed",
+    "contract.created",
+    "contract.updated",
+    "supplier.approved",
+    "supplier.watch_or_blacklisted"
+  ],
+  "x-rhinotenders-payload-formats": [
+    "canonical_json",
+    "oracle_oic_json",
+    "cxml_1_2"
+  ]
+}
